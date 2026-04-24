@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IdeaSpark — Генератор идей для контента</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink:    #111111;
+      --paper:  #ffffff;
+      --cream:  #f5f5f5;
+      --muted:  #666666;
+      --border: #e0e0e0;
+      --radius: 16px;
+      --shadow: 0 4px 32px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #fff;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ─── НАВИГАЦИЯ ─── */
+    .top-nav {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .brand {
+    display: inline-block;
+    width: 120px;   /* подберите под нужный размер */
+    height: 40px;
+    background-image: url('https://i.imgur.com/kiMDjgj.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center left;
+    font-size: 0;      /* скрывает текст */
+    color: transparent;
+}
+    .nav-tabs-custom { display: flex; gap: 4px; }
+    .nav-tab {
+      background: none; border: none; color: #888;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+      transition: all 0.2s;
+    }
+    .nav-tab:hover { color: var(--ink); background: var(--cream); }
+    .nav-tab.active { color: #fff; background: var(--ink); }
+    .badge-count {
+      background: var(--ink); color: #fff;
+      font-size: 10px; font-weight: 700;
+      padding: 2px 6px; border-radius: 20px; margin-left: 4px;
+    }
+
+    /* ─── ЭКРАНЫ ─── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ─── ЭКРАН 1 ─── */
+    .hero-section {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 52px 24px 64px;
+      text-align: center;
+    }
+	
+    .hero-title {
+	 font-size: clamp(36px, 7vw, 80px);
+	 font-weight: 900;
+	 line-height: 1.0;
+	 letter-spacing: -2px;
+	 margin-bottom: 20px;
+	 animation: fadeUp 0.6s ease 0.1s both;
+	}
+    .hero-sub { color: var(--muted); font-size: 15px; max-width: 480px; margin: 0 auto 36px; }
+
+    .idea-card-wrapper { max-width: 680px; margin: 0 auto; }
+    .idea-card {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 36px 40px;
+      text-align: left; box-shadow: var(--shadow);
+      min-height: 200px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .idea-category { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .idea-text { font-family: 'Consolas', serif; font-size: clamp(20px, 3vw, 26px); line-height: 1.4; color: var(--ink); margin-bottom: 20px; flex: 1; }
+    .idea-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .idea-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { background: var(--cream); color: var(--muted); font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+    .idea-card-actions { display: flex; gap: 8px; }
+
+    .btn-spark {
+      background: var(--ink); color: #fff; border: none;
+      padding: 14px 32px; border-radius: 40px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 10px;
+      transition: all 0.2s; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .btn-spark:hover { background: #333; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    .btn-spark:active { transform: scale(0.97); }
+
+    .btn-icon {
+      background: var(--cream); color: var(--ink); border: 1px solid var(--border);
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px; transition: all 0.2s;
+    }
+    .btn-icon:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-icon.saved { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .filter-bar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 16px 24px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    }
+    .filter-chip {
+      background: #fff; border: 1.5px solid var(--border);
+      padding: 7px 16px; border-radius: 40px; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s; color: var(--muted);
+    }
+    .filter-chip:hover { border-color: var(--ink); color: var(--ink); }
+    .filter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .generate-area { background: var(--cream); border-bottom: 1px solid var(--border); padding: 44px 24px; text-align: center; }
+    .generate-hint { color: var(--muted); font-size: 13px; margin-top: 14px; }
+    .generate-hint kbd { background: #000;  padding: 2px 7px; border-radius: 10px; font-size: 12px; }
+
+    .gen-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--cream);
+    border: 3px solid #d48900;
+    padding: 6px 14px;
+    border-radius: 40px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+	}
+    .gen-counter span { color: var(--ink); font-weight: 700; }
+
+    @keyframes cardPop {
+      0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .idea-card.animate { animation: cardPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    /* ─── ЭКРАН 2 ─── */
+    .saved-header { background: #fff; border-bottom: 1px solid var(--border); padding: 40px 24px 36px; }
+    .saved-header h2 { font-family: 'Playfair Display', serif; font-size: 34px; color: var(--ink); margin-bottom: 6px; }
+    .saved-header p { color: var(--muted); font-size: 14px; }
+    .saved-grid { padding: 28px 24px; max-width: 900px; margin: 0 auto; }
+
+    .saved-item {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 20px 24px; margin-bottom: 10px;
+      display: flex; align-items: flex-start; gap: 16px;
+      transition: all 0.2s; animation: cardPop 0.28s ease;
+    }
+    .saved-item:hover { box-shadow: var(--shadow); transform: translateY(-1px); border-color: #bbb; }
+    .saved-item-num { width: 32px; height: 32px; background: var(--ink); color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .saved-item-body { flex: 1; }
+    .saved-item-cat { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .saved-item-text { font-family: 'Playfair Display', serif; font-size: 17px; line-height: 1.4; color: var(--ink); margin-bottom: 8px; }
+    .saved-item-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .saved-item-date { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .btn-delete { background: none; border: none; color: var(--muted); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+    .btn-delete:hover { background: #fee; color: #c00; }
+
+    .empty-state { text-align: center; padding: 80px 24px; color: var(--muted); }
+    .empty-state .empty-icon { font-size: 52px; margin-bottom: 16px; opacity: 0.25; }
+    .empty-state p { font-size: 15px; max-width: 280px; margin: 0 auto 24px; }
+
+    /* ─── ЭКРАН 3 ─── */
+    .about-hero { background: var(--cream); border-bottom: 1px solid var(--border); padding: 56px 24px; text-align: center; }
+    .about-hero h2 { font-family: 'Playfair Display', serif; font-size: clamp(26px, 4vw, 44px); color: var(--ink); margin-bottom: 14px; }
+    .about-hero p { color: var(--muted); max-width: 500px; margin: 0 auto; font-size: 15px; }
+
+    .about-grid { max-width: 800px; margin: 0 auto; padding: 36px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .feature-card { background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 26px 22px; transition: all 0.2s; }
+    .feature-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #bbb; }
+    .feature-icon { font-size: 26px; margin-bottom: 12px; }
+    .feature-title { font-weight: 700; font-size: 15px; margin-bottom: 7px; color: var(--ink); }
+    .feature-desc { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .stats-row { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .stat-pill { background: var(--cream); border: 1.5px solid var(--border); border-radius: 20px; padding: 12px 28px; text-align: center; min-width: 130px; }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--ink); font-weight: 900; }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+    .toast-bar {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink); color: #fff;
+      padding: 12px 24px; border-radius: 40px;
+      font-size: 14px; font-weight: 500;
+      display: flex; align-items: center; gap: 8px;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 9999; white-space: nowrap;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .toast-bar.show { transform: translateX(-50%) translateY(0); }
+    .toast-bar .toast-icon { opacity: 0.7; }
+
+    @media (max-width: 576px) {
+      .idea-card { padding: 22px 18px; }
+      .nav-tab { font-size: 12px; padding: 5px 9px; }
+      .saved-grid { padding: 16px 12px; }
+      .hero-section { padding: 36px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="brand">Idea<b>Spark</b></div>
+  <div class="nav-tabs-custom">
+    <button class="nav-tab active" onclick="showScreen('generate', this)">
+      <i class="fas fa-bolt"></i> Генератор
+    </button>
+    <button class="nav-tab" onclick="showScreen('saved', this)">
+      <i class="fas fa-bookmark"></i> Список
+      <span class="badge-count" id="savedBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-tab" onclick="showScreen('about', this)">
+      <i class="fas fa-info-circle"></i> О нас
+    </button>
+  </div>
+</nav>
+
+
+<!-- ЭКРАН 1 — ГЕНЕРАТОР -->
+	<div class="screen active" id="screen-generate">
+	  <div class="hero-section">
+		<h1 class="hero-title">Никогда не теряй<br>идею для ролика</h1>
+		<p class="hero-sub">Генерируй свежие идеи для видео, стримов и постов одним кликом</p>
+		<div class="gen-counter">
+		  <i class="fas fa-fire"></i> Всего сгенерировано: <span id="genCountDisplay">0</span>
+		</div>
+		<div class="idea-card-wrapper">
+		  <div class="idea-card" id="ideaCard">
+			<div>
+			  <div class="idea-category" id="ideaCat">
+				<i class="fas fa-film"></i> <span id="ideaCatText">Нажми генерировать</span>
+			  </div>
+			  <div class="idea-text" id="ideaText">Нажми кнопку ниже чтобы получить свежую идею для контента ✨</div>
+			  <div class="idea-meta">
+				<div class="idea-tags" id="ideaTags"></div>
+				<div class="idea-card-actions">
+				  <button class="btn-icon" id="saveBtn" onclick="saveCurrentIdea()" title="Сохранить идею">
+					<i class="fas fa-bookmark"></i>
+				  </button>
+				  <button class="btn-icon" onclick="copyIdea()" title="Скопировать">
+					<i class="fas fa-copy"></i>
+				  </button>
+				</div>
+			  </div>
+			</div>
+		  </div>
+		</div>
+	  </div>
+
+  <div class="filter-bar">
+    <button class="filter-chip active" onclick="setFilter(this,'all')">🎲 Все</button>
+    <button class="filter-chip" onclick="setFilter(this,'it')">💻 IT / Техно</button>
+    <button class="filter-chip" onclick="setFilter(this,'vlog')">🎥 Влог</button>
+    <button class="filter-chip" onclick="setFilter(this,'challenge')">🔥 Челлендж</button>
+    <button class="filter-chip" onclick="setFilter(this,'edu')">📚 Обучение</button>
+    <button class="filter-chip" onclick="setFilter(this,'gaming')">🎮 Геймінг</button>
+    <button class="filter-chip" onclick="setFilter(this,'lifestyle')">☕ Лайфстайл</button>
+  </div>
+
+  <div class="generate-area">
+    <button class="btn-spark" onclick="generateIdea()">
+      <i class="fas fa-bolt"></i> Сгенерировать идею
+    </button>
+    <p class="generate-hint">или нажми <kbd>Пробел</kbd></p>
+  </div>
+</div>
+
+
+<!-- ЭКРАН 2 — МОИ ИДЕИ -->
+<div class="screen" id="screen-saved">
+  <div class="saved-header">
+    <h2>Мои идеи</h2>
+    <p id="savedSubtitle">Сохранённые идеи хранятся в браузере</p>
+  </div>
+  <div class="saved-grid">
+    <div id="savedList"></div>
+  </div>
+</div>
+
+
+<!-- ЭКРАН 3 — О НАС -->
+<div class="screen" id="screen-about">
+  <div class="about-hero">
+    <h2>О IdeaSpark</h2>
+    <p>Бесплатный инструмент для контент-мейкеров. Генерируй идеи, сохраняй понравившиеся и никогда не сиди без контента.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-pill"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Сгенерировано</div></div>
+    <div class="stat-pill"><div class="stat-num" id="statSaved">0</div><div class="stat-label">Сохранено</div></div>
+    <div class="stat-pill"><div class="stat-num">7</div><div class="stat-label">Категорий</div></div>
+    <div class="stat-pill"><div class="stat-num">50+</div><div class="stat-label">Идей в базе</div></div>
+  </div>
+  <div class="about-grid">
+    <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Мгновенная генерация</div><div class="feature-desc">Новая идея за один клик из базы более 50 уникальных концептов</div></div>
+    <div class="feature-card"><div class="feature-icon">🗂️</div><div class="feature-title">Категории</div><div class="feature-desc">IT, влог, геймінг, обучение, челленджи — идеи под любой формат</div></div>
+    <div class="feature-card"><div class="feature-icon">💾</div><div class="feature-title">LocalStorage</div><div class="feature-desc">Список идей сохраняется в браузере — без регистрации и облака</div></div>
+    <div class="feature-card"><div class="feature-icon">📱</div><div class="feature-title">Адаптивный дизайн</div><div class="feature-desc">Работает на телефоне, планшете и компьютере одинаково хорошо</div></div>
+    <div class="feature-card"><div class="feature-icon">🎯</div><div class="feature-title">Фильтры по теме</div><div class="feature-desc">Выбери нужную категорию и получай идеи только по своей нише</div></div>
+    <div class="feature-card"><div class="feature-icon">📋</div><div class="feature-title">Копирование</div><div class="feature-desc">Скопируй идею одним кликом и отправь в заметки или чат</div></div>
+  </div>
+</div>
+
+<div class="toast-bar" id="toast">
+  <i class="fas fa-check toast-icon"></i>
+  <span id="toastMsg">Готово</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const IDEAS = [
+  { text: "Сними день из жизни айтишника: от стендапа до дедлайна", cat: "it", catLabel: "IT / Техно", icon: "fa-laptop-code", tags: ["#айти", "#девлайф", "#влог"] },
+  { text: "Объясни Git за 5 минут так, чтобы поняла бабушка", cat: "it", catLabel: "IT / Техно", icon: "fa-code-branch", tags: ["#git", "#обучение", "#beginners"] },
+  { text: "Мой рабочий стол программиста: настройка VS Code с нуля", cat: "it", catLabel: "IT / Техно", icon: "fa-desktop", tags: ["#setup", "#vscode", "#продуктивность"] },
+  { text: "ТОП-5 расширений Chrome, которые используют все разработчики", cat: "it", catLabel: "IT / Техно", icon: "fa-puzzle-piece", tags: ["#chrome", "#инструменты"] },
+  { text: "Первый месяц в IT-компании: честный отзыв джуна", cat: "it", catLabel: "IT / Техно", icon: "fa-user-tie", tags: ["#junior", "#айти", "#карьера"] },
+  { text: "ChatGPT vs написать код самому: кто быстрее?", cat: "it", catLabel: "IT / Техно", icon: "fa-robot", tags: ["#AI", "#chatgpt"] },
+  { text: "Что происходит когда ты вводишь google.com — визуальное объяснение", cat: "it", catLabel: "IT / Техно", icon: "fa-globe", tags: ["#сеть", "#edu"] },
+  { text: "Удалённая работа программиста: плюсы, минусы и выгорание", cat: "it", catLabel: "IT / Техно", icon: "fa-home", tags: ["#remote", "#айти"] },
+  { text: "24 часа без смартфона: честный эксперимент", cat: "vlog", catLabel: "Влог", icon: "fa-mobile-alt", tags: ["#детокс", "#влог"] },
+  { text: "Переезд в другой город: первые 30 дней", cat: "vlog", catLabel: "Влог", icon: "fa-city", tags: ["#переезд", "#влог"] },
+  { text: "Мой идеальный выходной день — влог без плана", cat: "vlog", catLabel: "Влог", icon: "fa-sun", tags: ["#влог", "#санди"] },
+  { text: "Неделя без кофе: что изменилось", cat: "vlog", catLabel: "Влог", icon: "fa-coffee", tags: ["#кофе", "#эксперимент"] },
+  { text: "Готовлю рецепт из TikTok: реально ли это вкусно?", cat: "vlog", catLabel: "Влог", icon: "fa-utensils", tags: ["#еда", "#tiktok"] },
+  { text: "30-дневный челлендж: просыпаться в 5 утра каждый день", cat: "challenge", catLabel: "Челлендж", icon: "fa-fire", tags: ["#5утра", "#challenge"] },
+  { text: "Создаю продукт за 48 часов — трансляция + итоги", cat: "challenge", catLabel: "Челлендж", icon: "fa-clock", tags: ["#48часов", "#стартап"] },
+  { text: "Учу новый язык программирования за неделю: реально?", cat: "challenge", catLabel: "Челлендж", icon: "fa-code", tags: ["#challenge", "#обучение"] },
+  { text: "Месяц без соцсетей: что с моей продуктивностью?", cat: "challenge", catLabel: "Челлендж", icon: "fa-ban", tags: ["#детокс", "#challenge"] },
+  { text: "Готовлю только с тем, что есть в холодильнике — 7 дней", cat: "challenge", catLabel: "Челлендж", icon: "fa-carrot", tags: ["#еда", "#challenge"] },
+  { text: "Как работает машинное обучение — объясняю на пальцах", cat: "edu", catLabel: "Обучение", icon: "fa-brain", tags: ["#ml", "#edu", "#ai"] },
+  { text: "5 книг, которые изменили моё мышление о деньгах", cat: "edu", catLabel: "Обучение", icon: "fa-book", tags: ["#книги", "#финансы"] },
+  { text: "Как я выучил английский до B2 за год без репетитора", cat: "edu", catLabel: "Обучение", icon: "fa-language", tags: ["#english", "#обучение"] },
+  { text: "Метод Фейнмана: учись в 3 раза быстрее — показываю как", cat: "edu", catLabel: "Обучение", icon: "fa-graduation-cap", tags: ["#обучение", "#продуктивность"] },
+  { text: "Психология привычек: почему мы не можем изменить себя", cat: "edu", catLabel: "Обучение", icon: "fa-dumbbell", tags: ["#психология", "#привычки"] },
+  { text: "Прохожу самый сложный уровень в истории: стрим-рекорд", cat: "gaming", catLabel: "Геймінг", icon: "fa-gamepad", tags: ["#gaming", "#стрим"] },
+  { text: "Пробую инди-игры из подборки 2024: честные мини-обзоры", cat: "gaming", catLabel: "Геймінг", icon: "fa-dice", tags: ["#инди", "#обзор"] },
+  { text: "Ностальгия: прохожу любимую игру детства в 2025 году", cat: "gaming", catLabel: "Геймінг", icon: "fa-star", tags: ["#ретро", "#gaming"] },
+  { text: "История создания Half-Life: как игра изменила индустрию", cat: "gaming", catLabel: "Геймінг", icon: "fa-history", tags: ["#история", "#halflife"] },
+  { text: "Собираю ПК за бюджет: что можно взять в 2025?", cat: "gaming", catLabel: "Геймінг", icon: "fa-server", tags: ["#пк", "#сборка"] },
+  { text: "Моя минималистичная квартира: тур и философия вещей", cat: "lifestyle", catLabel: "Лайфстайл", icon: "fa-home", tags: ["#минимализм", "#интерьер"] },
+  { text: "Утренняя рутина, которая изменила мою жизнь (без воды)", cat: "lifestyle", catLabel: "Лайфстайл", icon: "fa-sun", tags: ["#утро", "#рутина"] },
+  { text: "Как я организую своё время: Notion + Google Calendar", cat: "lifestyle", catLabel: "Лайфстайл", icon: "fa-calendar", tags: ["#notion", "#тайм-менеджмент"] },
+  { text: "Еда на неделю за 5000 тенге: что приготовить", cat: "lifestyle", catLabel: "Лайфстайл", icon: "fa-shopping-basket", tags: ["#еда", "#бюджет"] },
+  { text: "Первый раз в походе: что взять и чего не делать", cat: "lifestyle", catLabel: "Лайфстайл", icon: "fa-mountain", tags: ["#поход", "#природа"] },
+  { text: "Моя продуктивная рабочая неделя: честный дневник", cat: "lifestyle", catLabel: "Лайфстайл", icon: "fa-tasks", tags: ["#продуктивность", "#влог"] },
+];
+
+let currentFilter = 'all';
+let currentIdea = null;
+let savedIdeas = JSON.parse(localStorage.getItem('ideaSpark_saved') || '[]');
+let genCount = parseInt(localStorage.getItem('ideaSpark_count') || '0');
+
+function showScreen(name, tabEl) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (tabEl) tabEl.classList.add('active');
+  if (name === 'saved') renderSaved();
+  if (name === 'about') updateStats();
+}
+
+function setFilter(el, cat) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = cat;
+}
+
+function generateIdea() {
+  const pool = currentFilter === 'all' ? IDEAS : IDEAS.filter(i => i.cat === currentFilter);
+  if (!pool.length) return;
+  let idx;
+  do { idx = Math.floor(Math.random() * pool.length); }
+  while (pool.length > 1 && pool[idx] === currentIdea);
+  currentIdea = pool[idx];
+
+  const card = document.getElementById('ideaCard');
+  card.classList.remove('animate');
+  void card.offsetWidth;
+  card.classList.add('animate');
+
+  document.getElementById('ideaCatText').textContent = currentIdea.catLabel;
+  document.querySelector('#ideaCat i').className = 'fas ' + currentIdea.icon;
+  document.getElementById('ideaText').textContent = currentIdea.text;
+
+  const tagsEl = document.getElementById('ideaTags');
+  tagsEl.innerHTML = '';
+  currentIdea.tags.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'tag'; span.textContent = t;
+    tagsEl.appendChild(span);
+  });
+
+  const alreadySaved = savedIdeas.some(s => s.text === currentIdea.text);
+  const saveBtn = document.getElementById('saveBtn');
+  saveBtn.className = 'btn-icon' + (alreadySaved ? ' saved' : '');
+  saveBtn.title = alreadySaved ? 'Уже сохранено' : 'Сохранить идею';
+
+  genCount++;
+  localStorage.setItem('ideaSpark_count', genCount);
+  document.getElementById('genCountDisplay').textContent = genCount;
+}
+
+function saveCurrentIdea() {
+  if (!currentIdea) { showToast('Сначала сгенерируй идею!', 'fa-exclamation'); return; }
+  if (savedIdeas.some(s => s.text === currentIdea.text)) { showToast('Уже в списке!', 'fa-info-circle'); return; }
+  savedIdeas.unshift({ ...currentIdea, savedAt: new Date().toLocaleDateString('ru-RU') });
+  localStorage.setItem('ideaSpark_saved', JSON.stringify(savedIdeas));
+  document.getElementById('saveBtn').className = 'btn-icon saved';
+  updateBadge();
+  showToast('Идея сохранена!', 'fa-bookmark');
+}
+
+function copyIdea() {
+  if (!currentIdea) return;
+  navigator.clipboard.writeText(currentIdea.text).then(() => showToast('Скопировано!', 'fa-copy'));
+}
+
+function renderSaved() {
+  const list = document.getElementById('savedList');
+  list.innerHTML = '';
+  document.getElementById('savedSubtitle').textContent =
+    savedIdeas.length ? `${savedIdeas.length} сохранённых идей` : 'Ещё нет сохранённых идей';
+  if (!savedIdeas.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">💡</div><p>Ещё нет сохранённых идей. Перейди на Генератор и нажми 🔖</p><button class="btn-spark" onclick="document.querySelectorAll('.nav-tab')[0].click()"><i class="fas fa-bolt"></i> Генерировать</button></div>`;
+    return;
+  }
+  savedIdeas.forEach((idea, idx) => {
+    const item = document.createElement('div');
+    item.className = 'saved-item';
+    item.innerHTML = `
+      <div class="saved-item-num">${String(idx+1).padStart(2,'0')}</div>
+      <div class="saved-item-body">
+        <div class="saved-item-cat"><i class="fas ${idea.icon}"></i> ${idea.catLabel}</div>
+        <div class="saved-item-text">${idea.text}</div>
+        <div class="saved-item-tags">${idea.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="saved-item-date">Сохранено: ${idea.savedAt}</div>
+      </div>
+      <button class="btn-delete" onclick="deleteIdea(${idx})" title="Удалить"><i class="fas fa-times"></i></button>`;
+    list.appendChild(item);
+  });
+}
+
+function deleteIdea(idx) {
+  savedIdeas.splice(idx, 1);
+  localStorage.setItem('ideaSpark_saved', JSON.stringify(savedIdeas));
+  updateBadge();
+  renderSaved();
+  showToast('Удалено', 'fa-trash');
+}
+
+function updateBadge() {
+  const b = document.getElementById('savedBadge');
+  b.textContent = savedIdeas.length;
+  b.style.display = savedIdeas.length ? 'inline' : 'none';
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = genCount;
+  document.getElementById('statSaved').textContent = savedIdeas.length;
+}
+
+let toastTimer;
+function showToast(msg, icon = 'fa-check') {
+  const bar = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  bar.querySelector('.toast-icon').className = `fas ${icon} toast-icon`;
+  bar.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => bar.classList.remove('show'), 2200);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && document.getElementById('screen-generate').classList.contains('active')) {
+    const t = document.activeElement.tagName;
+    if (t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'BUTTON') { e.preventDefault(); generateIdea(); }
+  }
+});
+
+updateBadge();
+document.getElementById('genCountDisplay').textContent = genCount;
+generateIdea();
+</script>
+</body>
+</html>
